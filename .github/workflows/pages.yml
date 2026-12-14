@@ -12,16 +12,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22.17.0
-      - run: npm ci --legacy-peer-deps --ignore-scripts
-      - run: npm run build
+      - run: npm pkg delete devDependencies.node-win-x64 devDependencies.@rolldown/binding-win32-x64-msvc
+      - run: npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install vitepress build site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/.vitepress/dist
       - uses: actions/deploy-pages@v4
+
